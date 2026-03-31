@@ -2,12 +2,16 @@
 
 from fastapi import FastAPI
 
+from message_queue.routes import router
+
 app = FastAPI(
     title="Distributed Message Queue",
     description="A Kafka-like distributed message queue supporting topic partitioning, "
     "consistent hashing, at-least-once delivery, back-pressure, and checkpointing.",
     version="0.1.0",
 )
+
+app.include_router(router)
 
 
 @app.get("/health")
