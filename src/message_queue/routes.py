@@ -119,6 +119,10 @@ async def commit_offset(topic_id: str, group_id: str, req: CommitRequest) -> dic
 # Metrics
 # ------------------------------------------------------------------
 
-@router.get("/metrics")
-async def metrics() -> dict[str, Any]:
+@router.get("/broker/metrics")
+async def broker_metrics() -> dict[str, Any]:
+    """Broker-internal metrics (queue depth, lag, etc.).
+
+    Note: Prometheus scrape endpoint is /metrics (installed by observability).
+    """
     return get_broker().metrics

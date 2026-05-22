@@ -1,0 +1,57 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 15s
+  external_labels:
+    service: "distributed-message-queue"
+
+scrape_configs:
+  - job_name: "distributed-message-queue"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["service:8000"]  # docker-compose service name
+        labels:
+          env: local
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+# Alert rules — paste under rule_files: ["alerts.yml"] when extracted.
+# Inlined here as a starter for the audit.
+#
+# groups:
+#   - name: slo
+#     rules:
+#       - alert: HighPublishP99Latency
+#         expr: histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{path="/publish/{topic_id}"}[5m])) by (le)) > 0.02
+#         for: 10m
+#         labels: { severity: page }
+#         annotations: { summary: "publish p99 latency > 20ms for 10m" }
+#       - alert: HighErrorRate
+#         expr: |
+#           sum(rate(http_requests_total{status=~"5.."}[5m]))
+#             / sum(rate(http_requests_total[5m])) > 0.0005
+#         for: 5m
+#         labels: { severity: page }
+#         annotations: { summary: "error rate > 0.05% for 5m (SLO budget: 99.95%)" }
+#       - alert: CircuitBreakerTrippingHigh
+#         expr: |
+#           rate(circuit_breaker_open_total[5m])
+#             / rate(http_requests_total{path="/publish/{topic_id}"}[5m]) > 0.005
+#         for: 5m
+#         labels: { severity: page }
+#         annotations: { summary: "circuit breaker open rate > 0.5% — broker overload" }
+#       - alert: ReplicationLagHigh
+#         expr: replication_lag_seconds > 0.5
+#         for: 5m
+#         labels: { severity: page }
+#         annotations: { summary: "replication lag > 500ms — durability at risk" }
+#       - alert: PartitionUnderReplicated
+#         expr: partition_replica_count < 3
+#         for: 5m
+#         labels: { severity: page }
+#         annotations: { summary: "partition has fewer than 3 replicas — durability SLO breach" }
+#       - alert: SaturationCPU
+#         expr: avg(rate(process_cpu_seconds_total[1m])) > 0.85
+#         for: 10m
+#         labels: { severity: warn }
